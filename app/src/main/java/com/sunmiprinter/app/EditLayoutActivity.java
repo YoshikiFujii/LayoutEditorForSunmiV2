@@ -27,6 +27,7 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.sunmiprinter.app.model.ImagePrintElement;
 import com.sunmiprinter.app.model.PrintElement;
+import com.sunmiprinter.app.model.QrPrintElement;
 import com.sunmiprinter.app.model.SpacePrintElement;
 import com.sunmiprinter.app.model.TextPrintElement;
 import com.sunmiprinter.app.model.PrintLayout;
@@ -39,7 +40,7 @@ import java.util.List;
 public class EditLayoutActivity extends AppCompatActivity implements ElementAdapter.OnItemClickListener {
 
     private TextView statusText;
-    private Button btnConnect, btnAddText, btnAddImage, btnAddSpace, btnPrint;
+    private Button btnConnect, btnAddText, btnAddImage, btnAddQr, btnAddSpace, btnPrint;
     private RecyclerView recyclerView;
     private ElementAdapter adapter;
     private List<PrintElement> printElements;
@@ -62,6 +63,7 @@ public class EditLayoutActivity extends AppCompatActivity implements ElementAdap
         btnConnect = findViewById(R.id.btn_connect);
         btnAddText = findViewById(R.id.btn_add_text);
         btnAddImage = findViewById(R.id.btn_add_image);
+        btnAddQr = findViewById(R.id.btn_add_qr);
         btnAddSpace = findViewById(R.id.btn_add_space);
         btnPrint = findViewById(R.id.btn_print);
         Button btnSave = findViewById(R.id.btn_save_layout);
@@ -100,7 +102,7 @@ public class EditLayoutActivity extends AppCompatActivity implements ElementAdap
             if (layout != null) {
                 currentLayoutName = layout.getName(); // Store name
                 printElements.addAll(layout.getElements());
-                // Post-process images to load bitmaps
+                // Post-process images & QR elements to load bitmaps
                 for (PrintElement element : printElements) {
                     if (element instanceof ImagePrintElement) {
                         ImagePrintElement imgElement = (ImagePrintElement) element;
@@ -109,6 +111,17 @@ public class EditLayoutActivity extends AppCompatActivity implements ElementAdap
                             if (imgFile.exists()) {
                                 imgElement.setBitmap(BitmapFactory.decodeFile(imgFile.getAbsolutePath()));
                             }
+                        }
+                    } else if (element instanceof QrPrintElement) {
+                        QrPrintElement qrElement = (QrPrintElement) element;
+                        if (qrElement.getImagePath() != null) {
+                            java.io.File imgFile = new java.io.File(qrElement.getImagePath());
+                            if (imgFile.exists()) {
+                                qrElement.setBitmap(BitmapFactory.decodeFile(imgFile.getAbsolutePath()));
+                            }
+                        }
+                        if (qrElement.getBitmap() == null) {
+                            qrElement.getBitmap(); // Auto-generate from content
                         }
                     }
                 }
@@ -147,6 +160,15 @@ public class EditLayoutActivity extends AppCompatActivity implements ElementAdap
             }
         });
 
+        if (btnAddQr != null) {
+            btnAddQr.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    showQrDialog(null);
+                }
+            });
+        }
+
         btnAddSpace.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
@@ -184,6 +206,8 @@ public class EditLayoutActivity extends AppCompatActivity implements ElementAdap
             showTextDialog((TextPrintElement) element);
         } else if (element instanceof ImagePrintElement) {
             showImageDialog((ImagePrintElement) element);
+        } else if (element instanceof QrPrintElement) {
+            showQrDialog((QrPrintElement) element);
         } else if (element instanceof SpacePrintElement) {
             showSpaceDialog((SpacePrintElement) element);
         }
@@ -521,8 +545,115 @@ public class EditLayoutActivity extends AppCompatActivity implements ElementAdap
         builder.show();
     }
 
+    private void showQrDialog(final QrPrintElement element) {
+        AlertDialog.Builder builder = new AlertDialog.Builder(this);
+        builder.setTitle(element == null ? "Add QR Code" : "Edit QR Code");
+        View view = LayoutInflater.from(this).inflate(R.layout.dialog_add_qr, null);
+        builder.setView(view);
+
+        final EditText inputId = view.findViewById(R.id.input_id);
+        final EditText inputContent = view.findViewById(R.id.input_content);
+        final EditText inputSize = view.findViewById(R.id.input_size);
+        final ImageView previewQr = view.findViewById(R.id.preview_qr);
+        final RadioGroup radioGroup = view.findViewById(R.id.radio_group_align);
+
+        if (element != null) {
+            inputId.setText(element.getId());
+            inputContent.setText(element.getContent());
+            inputSize.setText(String.valueOf(element.getSize()));
+            if (element.getBitmap() != null) {
+                previewQr.setImageBitmap(element.getBitmap());
+            }
+            int align = element.getAlignment();
+            if (align == 0)
+                radioGroup.check(R.id.radio_left);
+            else if (align == 1)
+                radioGroup.check(R.id.radio_center);
+            else if (align == 2)
+                radioGroup.check(R.id.radio_right);
+        }
+
+        android.text.TextWatcher watcher = new android.text.TextWatcher() {
+            @Override
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) {
+            }
+
+            @Override
+            public void onTextChanged(CharSequence s, int start, int before, int count) {
+                updateQrPreview();
+            }
+
+            @Override
+            public void afterTextChanged(android.text.Editable s) {
+            }
+
+            private void updateQrPreview() {
+                String text = inputContent.getText().toString();
+                int size = 200;
+                try {
+                    size = Integer.parseInt(inputSize.getText().toString());
+                } catch (Exception e) {
+                }
+                if (!text.isEmpty()) {
+                    Bitmap bmp = com.sunmiprinter.app.utils.QrCodeGenerator.generateQrCode(text, size, size);
+                    previewQr.setImageBitmap(bmp);
+                } else {
+                    previewQr.setImageDrawable(null);
+                }
+            }
+        };
+
+        inputContent.addTextChangedListener(watcher);
+        inputSize.addTextChangedListener(watcher);
+
+        builder.setPositiveButton(element == null ? "Add" : "Save", new DialogInterface.OnClickListener() {
+            @Override
+            public void onClick(DialogInterface dialog, int which) {
+                String id = inputId.getText().toString();
+                String content = inputContent.getText().toString();
+                int size = 200;
+                try {
+                    size = Integer.parseInt(inputSize.getText().toString());
+                } catch (Exception e) {
+                }
+
+                int align = 1;
+                int checkedId = radioGroup.getCheckedRadioButtonId();
+                if (checkedId == R.id.radio_left)
+                    align = 0;
+                else if (checkedId == R.id.radio_right)
+                    align = 2;
+
+                if (id.isEmpty())
+                    id = "qr_" + System.currentTimeMillis();
+
+                if (element == null) {
+                    printElements.add(new QrPrintElement(id, align, content, size));
+                } else {
+                    element.setId(id);
+                    element.setAlignment(align);
+                    element.setContent(content);
+                    element.setSize(size);
+                }
+                adapter.notifyDataSetChanged();
+            }
+        });
+
+        if (element != null) {
+            builder.setNeutralButton("Delete", new DialogInterface.OnClickListener() {
+                @Override
+                public void onClick(DialogInterface dialog, int which) {
+                    printElements.remove(element);
+                    adapter.notifyDataSetChanged();
+                }
+            });
+        }
+        builder.setNegativeButton("Cancel", null);
+        builder.show();
+    }
+
     private void performSave(String name, boolean overwrite) {
-        // Save Images to Internal Storage first
+        // Save Images & QR codes to Internal Storage first
         for (PrintElement element : printElements) {
             if (element instanceof ImagePrintElement) {
                 ImagePrintElement img = (ImagePrintElement) element;
@@ -531,6 +662,13 @@ public class EditLayoutActivity extends AppCompatActivity implements ElementAdap
                     String path = com.sunmiprinter.app.utils.LayoutStorageManager
                             .saveBitmapToInternal(EditLayoutActivity.this, img.getBitmap());
                     img.setImagePath(path);
+                }
+            } else if (element instanceof QrPrintElement) {
+                QrPrintElement qr = (QrPrintElement) element;
+                if (qr.getImagePath() == null && qr.getBitmap() != null) {
+                    String path = com.sunmiprinter.app.utils.LayoutStorageManager
+                            .saveBitmapToInternal(EditLayoutActivity.this, qr.getBitmap());
+                    qr.setImagePath(path);
                 }
             }
         }

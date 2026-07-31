@@ -22,6 +22,7 @@ import com.google.gson.reflect.TypeToken;
 import com.sunmiprinter.app.model.ImagePrintElement;
 import com.sunmiprinter.app.model.PrintElement;
 import com.sunmiprinter.app.model.PrintLayout;
+import com.sunmiprinter.app.model.QrPrintElement;
 import com.sunmiprinter.app.model.SpacePrintElement;
 import com.sunmiprinter.app.model.TextPrintElement;
 
@@ -86,6 +87,18 @@ public class LayoutStorageManager {
                                 imgElement.setBitmap(bitmap);
                             }
                         }
+                    } else if (element instanceof QrPrintElement) {
+                        QrPrintElement qrElement = (QrPrintElement) element;
+                        if (qrElement.getImagePath() != null) {
+                            File imgFile = new File(qrElement.getImagePath());
+                            if (imgFile.exists()) {
+                                Bitmap bitmap = BitmapFactory.decodeFile(imgFile.getAbsolutePath());
+                                qrElement.setBitmap(bitmap);
+                            }
+                        }
+                        if (qrElement.getBitmap() == null) {
+                            qrElement.getBitmap(); // generate from content
+                        }
                     }
                 }
             }
@@ -108,6 +121,18 @@ public class LayoutStorageManager {
                         Bitmap bitmap = BitmapFactory.decodeFile(imgFile.getAbsolutePath());
                         imgElement.setBitmap(bitmap);
                     }
+                }
+            } else if (element instanceof QrPrintElement) {
+                QrPrintElement qrElement = (QrPrintElement) element;
+                if (qrElement.getImagePath() != null) {
+                    File imgFile = new File(qrElement.getImagePath());
+                    if (imgFile.exists()) {
+                        Bitmap bitmap = BitmapFactory.decodeFile(imgFile.getAbsolutePath());
+                        qrElement.setBitmap(bitmap);
+                    }
+                }
+                if (qrElement.getBitmap() == null) {
+                    qrElement.getBitmap(); // generate from content
                 }
             }
         }

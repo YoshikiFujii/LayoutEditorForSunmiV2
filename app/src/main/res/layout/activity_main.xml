@@ -49,69 +49,90 @@
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="horizontal"
+        android:orientation="vertical"
         android:padding="8dp"
         android:background="#E0E0E0">
 
-        <Button
-            android:id="@+id/btn_add_text"
-            android:layout_width="0dp"
-            android:layout_weight="1"
+        <!-- Row 1: Add Elements -->
+        <LinearLayout
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Add Text"
-            android:textSize="12sp"/>
+            android:orientation="horizontal">
 
-        <Button
-            android:id="@+id/btn_add_image"
-            android:layout_width="0dp"
-            android:layout_weight="1"
-            android:layout_height="wrap_content"
-            android:text="Add Img"
-            android:layout_marginStart="2dp"
-            android:textSize="12sp"/>
-            
-        <Button
-            android:id="@+id/btn_add_space"
-            android:layout_width="0dp"
-            android:layout_weight="1"
-            android:layout_height="wrap_content"
-            android:text="Add Space"
-            android:layout_marginStart="2dp"
-            android:textSize="12sp"/>
-            
-        <Button
-            android:id="@+id/btn_save_layout"
-            android:layout_width="0dp"
-            android:layout_weight="1"
-            android:layout_height="wrap_content"
-            android:text="Save"
-            android:backgroundTint="@color/teal_200"
-            android:textColor="@color/black"
-            android:layout_marginStart="2dp"
-            android:textSize="12sp"/>
+            <Button
+                android:id="@+id/btn_add_text"
+                android:layout_width="0dp"
+                android:layout_weight="1"
+                android:layout_height="wrap_content"
+                android:text="Add Text"
+                android:textSize="12sp"/>
 
-        <Button
-            android:id="@+id/btn_save_as"
-            android:layout_width="0dp"
-            android:layout_weight="1"
+            <Button
+                android:id="@+id/btn_add_image"
+                android:layout_width="0dp"
+                android:layout_weight="1"
+                android:layout_height="wrap_content"
+                android:text="Add Img"
+                android:layout_marginStart="2dp"
+                android:textSize="12sp"/>
+
+            <Button
+                android:id="@+id/btn_add_qr"
+                android:layout_width="0dp"
+                android:layout_weight="1"
+                android:layout_height="wrap_content"
+                android:text="Add QR"
+                android:layout_marginStart="2dp"
+                android:textSize="12sp"/>
+
+            <Button
+                android:id="@+id/btn_add_space"
+                android:layout_width="0dp"
+                android:layout_weight="1"
+                android:layout_height="wrap_content"
+                android:text="Add Space"
+                android:layout_marginStart="2dp"
+                android:textSize="12sp"/>
+        </LinearLayout>
+
+        <!-- Row 2: Save & Print -->
+        <LinearLayout
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Save As"
-            android:backgroundTint="@color/teal_700"
-            android:textColor="@color/white"
-            android:layout_marginStart="2dp"
-            android:textSize="12sp"/>
+            android:orientation="horizontal"
+            android:layout_marginTop="4dp">
 
+            <Button
+                android:id="@+id/btn_save_layout"
+                android:layout_width="0dp"
+                android:layout_weight="1"
+                android:layout_height="wrap_content"
+                android:text="Save"
+                android:backgroundTint="@color/teal_200"
+                android:textColor="@color/black"
+                android:textSize="12sp"/>
 
-        <Button
-            android:id="@+id/btn_print"
-            android:layout_width="0dp"
-            android:layout_weight="1"
-            android:layout_height="wrap_content"
-            android:text="Print"
-            android:backgroundTint="@color/purple_500"
-            android:textColor="@color/white"
-            android:layout_marginStart="8dp"/>
+            <Button
+                android:id="@+id/btn_save_as"
+                android:layout_width="0dp"
+                android:layout_weight="1"
+                android:layout_height="wrap_content"
+                android:text="Save As"
+                android:backgroundTint="@color/teal_700"
+                android:textColor="@color/white"
+                android:layout_marginStart="2dp"
+                android:textSize="12sp"/>
 
+            <Button
+                android:id="@+id/btn_print"
+                android:layout_width="0dp"
+                android:layout_weight="1"
+                android:layout_height="wrap_content"
+                android:text="Print"
+                android:backgroundTint="@color/purple_500"
+                android:textColor="@color/white"
+                android:layout_marginStart="4dp"/>
+        </LinearLayout>
     </LinearLayout>
 
 </LinearLayout>

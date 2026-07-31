@@ -102,6 +102,13 @@ public class SunmiPrintHelper {
                     sunmiPrinterService.printBitmap(imageElement.getBitmap(), null);
                     sunmiPrinterService.lineWrap(1, null); // Spacing after image
                 }
+            } else if (element instanceof com.sunmiprinter.app.model.QrPrintElement) {
+                com.sunmiprinter.app.model.QrPrintElement qrElement = (com.sunmiprinter.app.model.QrPrintElement) element;
+                android.graphics.Bitmap qrBmp = qrElement.getBitmap();
+                if (qrBmp != null) {
+                    sunmiPrinterService.printBitmap(qrBmp, null);
+                    sunmiPrinterService.lineWrap(1, null);
+                }
             } else if (element instanceof com.sunmiprinter.app.model.SpacePrintElement) {
                 com.sunmiprinter.app.model.SpacePrintElement spaceElement = (com.sunmiprinter.app.model.SpacePrintElement) element;
                 sunmiPrinterService.lineWrap(spaceElement.getHeight(), null);

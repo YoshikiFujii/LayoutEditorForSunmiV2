@@ -12,6 +12,7 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.sunmiprinter.app.model.ImagePrintElement;
 import com.sunmiprinter.app.model.PrintElement;
+import com.sunmiprinter.app.model.QrPrintElement;
 import com.sunmiprinter.app.model.SpacePrintElement;
 import com.sunmiprinter.app.model.TextPrintElement;
 
@@ -160,6 +161,14 @@ public class ElementAdapter extends RecyclerView.Adapter<ElementAdapter.ElementV
                 ImagePrintElement imageElement = (ImagePrintElement) element;
                 if (imageElement.getBitmap() != null) {
                     imagePreview.setImageBitmap(imageElement.getBitmap());
+                }
+            } else if (element instanceof QrPrintElement) {
+                preview.setVisibility(View.VISIBLE);
+                imagePreview.setVisibility(View.VISIBLE);
+                QrPrintElement qrElement = (QrPrintElement) element;
+                preview.setText(qrElement.getContent() + " (" + qrElement.getSize() + "px)");
+                if (qrElement.getBitmap() != null) {
+                    imagePreview.setImageBitmap(qrElement.getBitmap());
                 }
             } else if (element instanceof SpacePrintElement) {
                 preview.setVisibility(View.VISIBLE);

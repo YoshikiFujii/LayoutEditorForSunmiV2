@@ -21,6 +21,7 @@ import com.google.gson.Gson;
 import com.google.gson.reflect.TypeToken;
 import com.sunmiprinter.app.model.PrintElement;
 import com.sunmiprinter.app.model.PrintLayout;
+import com.sunmiprinter.app.model.QrPrintElement;
 import com.sunmiprinter.app.model.TextPrintElement;
 import com.sunmiprinter.app.utils.LayoutStorageManager;
 
@@ -385,6 +386,14 @@ public class ReceiveAndPrintActivity extends AppCompatActivity {
                             found = true;
                             appendLog("Updated " + id);
                             break; // Assumes unique IDs
+                        }
+                    } else if (element instanceof QrPrintElement) {
+                        QrPrintElement qrElement = (QrPrintElement) element;
+                        if (id.equals(qrElement.getId())) {
+                            qrElement.setContent(val == null ? "" : val);
+                            found = true;
+                            appendLog("Updated QR " + id);
+                            break;
                         }
                     }
                 }
